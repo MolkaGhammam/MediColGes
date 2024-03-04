@@ -1,13 +1,16 @@
 const express = require('express');
 const app = express();
 const cors = require('cors');
+const chatRoute = require("./routers/chatRoute");
+const messageRoute = require("./routers/messageRoute");
+
 require("./db");
 require('dotenv').config();
 const port = 3000;
-
 app.use(express.json());
 app.use(cors());
-
+app.use("/api/chats", chatRoute);
+app.use("/api/messages", messageRoute);
 // Importation des routes
 const authentificationRouter = require("./routers/authentificationRouter")
 app.use("/authentification", authentificationRouter)
@@ -15,14 +18,8 @@ app.use("/authentification", authentificationRouter)
 const superAdminRouter = require("./routers/superAdminRouter")
 app.use("/superAdmin", superAdminRouter)
 
-const sousAdminRouter = require("./routers/sousAdminRouter")
-app.use("/sousAdmin", sousAdminRouter)
-
-const membreCoordinateurRouter = require("./routers/membreCoordinateurRouter")
-app.use("/membreCoordinateur", membreCoordinateurRouter)
-
-const membreParticipantRouter = require("./routers/membreParticipantRouter")
-app.use("/membreParticipant", membreParticipantRouter)
+const internauteRouter = require("./routers/internauteRouter")
+app.use("/internaute", internauteRouter)
 
 const patientRouter = require("./routers/patientRouter")
 app.use("/patient", patientRouter)

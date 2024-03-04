@@ -1,5 +1,5 @@
 const mongoose = require('mongoose');
-const bcrypt = require('bcryptjs');
+const bcrypt = require('bcrypt');
 const SuperAdmin = require('./models/superAdminModel');
 
 // Définition de l'option strictQuery à false pour éviter l'avertissement de dépréciation
@@ -7,10 +7,6 @@ mongoose.set('strictQuery', false);
 
 // Options de connexion recommandées
 const options = {
-  useNewUrlParser: true,
-  useUnifiedTopology: true,
-  useCreateIndex: true,
-  useFindAndModify: false,
 };
 
 // URL de connexion MongoDB
