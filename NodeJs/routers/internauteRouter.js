@@ -5,8 +5,8 @@ const authentificationMiddleware = require('../middleware/autorisation');
 
 route.post("/add", upload.single("photo"), internauteController.create);
 route.put("/update/:id", upload.single("photo"), authentificationMiddleware.autorisation, internauteController.update);
-route.get("/", authentificationMiddleware.autorisation, internauteController.read);
+route.get("/", internauteController.read);
 route.delete("/delete/:id", authentificationMiddleware.autorisation, internauteController.delete);
-route.get("/getById/:id", authentificationMiddleware.autorisation, internauteController.getById);
+route.get("/getById/:id", internauteController.getById);
 
 module.exports = route;

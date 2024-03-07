@@ -2,7 +2,7 @@ import React, { useState, useEffect, useContext } from "react";
 import { Container, Stack } from "react-bootstrap";
 import UserChat from "../../components/chat/UserChat";
 import ChatBox from "../../components/chat/ChatBox";
-import PotentialChats from "../../components/chat/PotentialChats"; // Corrected import
+import PotentialChats from "../../components/chat/PotentialChats"; 
 import { format } from "date-fns";
 import axios from "axios";
 import "./Chat.css";
@@ -10,7 +10,7 @@ import { ChatContext } from "../../context/ChatContext";
 
 const Chat = () => {
   const [userChats, setUserChats] = useState([]);
-  const { updateCurrentChat } = useContext(ChatContext); // Destructure updateCurrentChat from context
+  const { updateCurrentChat } = useContext(ChatContext); 
   const [isLoadingChats, setIsLoadingChats] = useState(false);
   const [loggedInUser, setLoggedInUser] = useState(null);
   const accessToken = localStorage.getItem("accessToken");
@@ -70,7 +70,7 @@ const Chat = () => {
             </div>
           </Stack>
           <ChatBox user={userChats}/>
-          <PotentialChats /> {/* Rendering PotentialChats component */}
+          <PotentialChats />
         </Stack>
       </div>
     </Container>

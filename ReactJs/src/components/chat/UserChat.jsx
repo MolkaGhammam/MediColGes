@@ -4,6 +4,7 @@ import { format } from "date-fns";
 import "../chat/UserChat.css"; // Import the CSS file for styling
 
 const UserChat = ({ chat, user }) => {
+ 
   // Fonction pour formater la date
   const formatDate = (dateString) => {
     const date = new Date(dateString);

@@ -17,6 +17,39 @@ export const ChatContextProvider = ({ children, user }) => {
   const [messagesError, setMessagesError] = useState(null);
   const [sendTextMessageError, setSendTextMessageError] = useState(null);
   const [newMessage, setNewMessage] = useState(null);
+ 
+  useEffect(() => {
+    const getUsers = async () => {
+      const response = await axios.get(`http://localhost:3000/internaute/`);
+      console.log("vvvvvvvvvvvvv", response.data);
+    
+      if (response.error) {
+        return console.log("Error fetching users", response);
+      }
+    
+      // Assurez-vous que response.data est bien un tableau
+      if (!Array.isArray(response.data.data)) {
+        return console.log("Invalid response data:", response.data);
+      }
+    
+      const pChats = response.data.data.filter((u) => {
+        // Vérifiez si u._id est défini avant de le comparer
+        if (!u._id || user._id === u._id) return false;
+    
+        if (userChats) {
+          isChatCreated = userChats?.some((chat) => {
+            return chat.members[0] === u._id || chat.members[1] === u._id;
+          });
+        }
+        return !isChatCreated;
+      });
+      setPotentialChats(pChats);
+    };
+    
+    
+
+    getUsers();
+  }, [userChats]);
 
   useEffect(() => {
     const getUserChats = async () => {
@@ -44,7 +77,7 @@ export const ChatContextProvider = ({ children, user }) => {
       getUserChats();
     }
   }, [userId]);
-
+ 
   useEffect(() => {
     const getMessages = async () => {
       if (!currentChat) {
@@ -110,10 +143,10 @@ export const ChatContextProvider = ({ children, user }) => {
     try {
       const response = await axios.post(
         `${baseUrl}/chats`,
-        {
+        JSON.stringify({
           firstId,
           secondId,
-        }
+        })
       );
 
       if (response.data.error) {
@@ -128,10 +161,7 @@ export const ChatContextProvider = ({ children, user }) => {
     }
   }, []);
 
-  const getMessageCount = useCallback((chatId) => {
-    const chatMessages = messages.filter((message) => message.chatId === chatId);
-    return chatMessages.length;
-  }, [messages]);
+ 
 
   return (
     <ChatContext.Provider
@@ -147,7 +177,7 @@ export const ChatContextProvider = ({ children, user }) => {
         isMessagesLoading,
         messagesError,
         sendTextMessage,
-        getMessageCount,
+      
       }}
     >
       {children}

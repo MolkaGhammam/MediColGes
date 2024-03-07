@@ -57,3 +57,10 @@
   width: 20px;
   height: 20px;
 }
+.sent-message {
+  color: green; /* Couleur verte pour les messages de l'utilisateur connecté */
+}
+
+.received-message {
+  color: gray; /* Couleur grise pour les messages reçus */
+}

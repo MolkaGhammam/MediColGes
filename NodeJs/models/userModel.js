@@ -43,5 +43,7 @@ const userSchema = new mongoose.Schema({
         type: String,
     }
 }, {timestamps: true});
-
+userSchema.statics.getUserDetails = function(userId) {
+    return this.findById(userId).select("nom prenom image").lean();
+  };
 module.exports = mongoose.model("users", userSchema);

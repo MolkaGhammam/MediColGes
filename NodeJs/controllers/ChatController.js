@@ -1,4 +1,5 @@
 const chatModel = require("../models/ChatModel");
+const userModel = require("../models/userModel");
 
 const createChat = async (req, res) => {
     const { firstId, secondId } = req.body;
@@ -41,7 +42,16 @@ const findChat = async (req, res) => {
         const chat = await chatModel.findOne({
             members: { $all: [firstId, secondId] },
         });
-        res.status(200).json(chat);
+
+        // Récupérer les détails de l'utilisateur à partir de son ID
+        const firstUserDetails = await userModel.getUserDetails(firstId);
+        const secondUserDetails = await userModel.getUserDetails(secondId);
+
+        res.status(200).json({
+            chat,
+            firstUserDetails,
+            secondUserDetails
+        });
     } catch (error) {
         console.log(error);
         res.status(500).json(error);

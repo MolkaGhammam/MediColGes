@@ -4,7 +4,6 @@ import { ChatContext } from "../../context/ChatContext";
 const PotentialChats = () => {
   const { potentialChats, createNewDiscussion } = useContext(ChatContext);
   console.log("pchats", potentialChats);
-
   const handleUserClick = (user) => {
     createNewDiscussion(user);
   };
@@ -13,9 +12,9 @@ const PotentialChats = () => {
     <div className="all-users">
     
       {potentialChats &&
-        potentialChats.map((u, index) => (
+        potentialChats.map((user, index) => (
           <div className="single-user" key={index} >
-            {u.data.data.nom}
+            {user.data.data.nom}
 
             <span className="user-online"></span>
           </div>

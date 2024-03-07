@@ -7,7 +7,9 @@ import axios from "axios";
 import "../chat/ChatBox.css";
 
 const ChatBox = () => {
-  const { currentChat, isMessagesLoading, sendTextMessage, user } = useContext(ChatContext);
+  const { currentChat,user, isMessagesLoading, sendTextMessage } = useContext(ChatContext);
+  const loggedInUserData = JSON.parse(localStorage.getItem("USER"));
+
   const [messages, setMessages] = useState([]);
   const [textMessage, setTextMessage] = useState("");
 
@@ -20,7 +22,12 @@ const ChatBox = () => {
       try {
         const response = await axios.get(`http://localhost:3000/api/messages/${currentChat._id}`);
         setMessages(response.data);
-        console.log(messages[0]?.senderId);
+       
+    
+    
+
+     
+       
       } catch (error) {
         console.error("Error fetching messages:", error);
       }
@@ -46,26 +53,31 @@ const ChatBox = () => {
   }
 
   const handleSendMessage = () => {
-    sendTextMessage(textMessage, user, currentChat, setTextMessage, messages);
+   sendTextMessage(textMessage, user, currentChat, setTextMessage, messages);
+  
+    console.log("test",messages[0].senderId)
+    ;
+    console.log("user", loggedInUserData.data.data._id);
   };
 
   return (
     <Stack gap={4} className="chat-box">
       <div className="chat-header">
         {messages && messages.length > 0 && (
-          <strong>{messages[0]?.senderId}</strong>
+          <strong>{messages[0]?.senderName}</strong>
         )}
       </div>
       <Stack gap={3} className="messages">
         {messages && messages.length > 0 ? (
           messages.map((message) => (
             <Stack
-              key={message._id}
-              className={`message ${message.senderId === currentChat.user?.data?.data?._id ? "self align-self-end" : "align-self-start"} flex-grow-0`}
-            >
-              <span>{message.text}</span>
-              <span className="message-time">{moment(message.createdAt).calendar()}</span>
-            </Stack>
+            key={message._id}
+            className={`message ${message.senderId === loggedInUserData?.data?.data?._id ? "self align-self-end" : "align-self-start"} flex-grow-0`}
+          >
+            <span className={message.senderId === loggedInUserData?.data?.data?._id ? "sent-message" : "received-message"}>{message.text}</span>
+            <span className="message-time">{moment(message.createdAt).calendar()}</span>
+          </Stack>
+          
           ))
         ) : (
           <p>No messages</p>
