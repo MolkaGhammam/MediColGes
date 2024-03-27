@@ -3,14 +3,15 @@ import { Container, Stack } from "react-bootstrap";
 import UserChat from "../../components/chat/UserChat";
 import ChatBox from "../../components/chat/ChatBox";
 import PotentialChats from "../../components/chat/PotentialChats"; 
-import { format } from "date-fns";
 import axios from "axios";
 import "./Chat.css";
 import { ChatContext } from "../../context/ChatContext";
+import logo from "../Chat/logo.png";
+
 
 const Chat = () => {
   const [userChats, setUserChats] = useState([]);
-  const { updateCurrentChat } = useContext(ChatContext); 
+  const { updateCurrentChat, getUserById } = useContext(ChatContext); // Get getUserById from ChatContext 
   const [isLoadingChats, setIsLoadingChats] = useState(false);
   const [loggedInUser, setLoggedInUser] = useState(null);
   const accessToken = localStorage.getItem("accessToken");
@@ -46,12 +47,16 @@ const Chat = () => {
 
   return (
     <Container className="text-center">
+      <div className="logo-container">
+        <img src={logo} alt="Logo" className="logo" />
+      </div>
       <div className="logged-in-as-container">
         <h4 className="logged-in-as-text">
           Logged in as: {loggedInUser?.data?.data.nom} {loggedInUser?.data?.data.prenom}
         </h4>
       </div>
-      <h2>ChatBox</h2>
+      <h2 className="chat-title">ChatBox</h2>
+
       <div className="scroll-container">
         <Stack direction="horizontal" gap={4} className="align-items-start">
           <Stack className="messages-box flex-grow-0 pe-3" gap={3}>
@@ -60,7 +65,8 @@ const Chat = () => {
               {Array.isArray(userChats) && userChats.length > 0 ? (
                 userChats.map((chat, index) => (
                   <div key={index} onClick={() => updateCurrentChat(chat)}>
-                    <UserChat chat={chat} user={loggedInUser} />
+                    <UserChat chat={chat} user={loggedInUser} getUserById={getUserById} />
+                    
                     <hr />
                   </div>
                 ))
@@ -69,7 +75,7 @@ const Chat = () => {
               )}
             </div>
           </Stack>
-          <ChatBox user={userChats}/>
+          <ChatBox user={userChats} />
           <PotentialChats />
         </Stack>
       </div>

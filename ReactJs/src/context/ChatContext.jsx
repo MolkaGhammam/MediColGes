@@ -2,11 +2,11 @@ import React, { createContext, useState, useEffect, useCallback } from "react";
 import { baseUrl, getRequest, postRequest } from "../utils/services";
 import axios from "axios";
 
+
 export const ChatContext = createContext();
 
 export const ChatContextProvider = ({ children, user }) => {
   const userId = localStorage.getItem("USER_ID");
-
   const [userChats, setUserChats] = useState(null);
   const [isUserChatsLoading, setIsUserChatsLoading] = useState(false);
   const [userChatsError, setUserChatsError] = useState(null);
@@ -17,67 +17,47 @@ export const ChatContextProvider = ({ children, user }) => {
   const [messagesError, setMessagesError] = useState(null);
   const [sendTextMessageError, setSendTextMessageError] = useState(null);
   const [newMessage, setNewMessage] = useState(null);
- 
-  useEffect(() => {
-    const getUsers = async () => {
-      const response = await axios.get(`http://localhost:3000/internaute/`);
-      console.log("vvvvvvvvvvvvv", response.data);
-    
-      if (response.error) {
-        return console.log("Error fetching users", response);
-      }
-    
-      // Assurez-vous que response.data est bien un tableau
-      if (!Array.isArray(response.data.data)) {
-        return console.log("Invalid response data:", response.data);
-      }
-    
-      const pChats = response.data.data.filter((u) => {
-        // Vérifiez si u._id est défini avant de le comparer
-        if (!u._id || user._id === u._id) return false;
-    
-        if (userChats) {
-          isChatCreated = userChats?.some((chat) => {
-            return chat.members[0] === u._id || chat.members[1] === u._id;
-          });
-        }
-        return !isChatCreated;
-      });
-      setPotentialChats(pChats);
-    };
-    
-    
+  const [users, setUsers] = useState([]);
+  const [loadingUsers, setLoadingUsers] = useState(false);
+  const [onlineUsers, setOnlineUsers] = useState([]);
 
-    getUsers();
-  }, [userChats]);
+  // useEffect(() => {
+  //   const newSocket = io("http://localhost:3000");
+  //   setSocket(newSocket);
+
+  //   return () => {
+  //     newSocket.disconnect();
+  //   };
+  // }, [user]);
+
+  // useEffect(() => {
+  //   if (socket === null) return;
+  //   socket.emit("addNewUser", userId);
+  //   socket.on("getOnlineUsers", (res) => {
+  //     setOnlineUsers(res);
+  //   });
+  // }, [socket]);
+  
+  // useEffect(() => {
+  //   console.log("onlineUsers", onlineUsers);
+  // }, [onlineUsers]);
 
   useEffect(() => {
-    const getUserChats = async () => {
-      setIsUserChatsLoading(true);
-      setUserChatsError(null);
-
+    const fetchUsers = async () => {
+      setLoadingUsers(true);
       try {
-        const url = `${baseUrl}/chats/${userId}`;
-        const response = await getRequest(url);
-
-        if (response.error) {
-          throw new Error(response.message);
-        }
-
-        setUserChats(response.data);
+        const response = await axios.get("http://localhost:3000/internaute");
+        setUsers(response.data.data);
       } catch (error) {
-        console.error("Error fetching user chats:", error);
-        setUserChatsError(error.message);
+        console.error("Error fetching users:", error);
       } finally {
-        setIsUserChatsLoading(false);
+        setLoadingUsers(false);
       }
     };
 
-    if (userId) {
-      getUserChats();
-    }
-  }, [userId]);
- 
+    fetchUsers();
+  }, []);
+
   useEffect(() => {
     const getMessages = async () => {
       if (!currentChat) {
@@ -106,25 +86,23 @@ export const ChatContextProvider = ({ children, user }) => {
     getMessages();
   }, [currentChat]);
 
-  const sendTextMessage = useCallback(async (textMessage, sender, currentChatId, setTextMessage,messages) => {
-   
+  const sendTextMessage = useCallback(async (textMessage, sender, currentChatId, setTextMessage, messages) => {
     if (!textMessage) {
       console.log("You must type something...");
       return;
     }
-    
-  
+
     try {
       const response = await postRequest(`${baseUrl}/messages`, {
         chatId: currentChatId._id,
-        senderId: currentChatId?.members[1], // Utilisation de sender._id
+        senderId: currentChatId?.members[1],
         text: textMessage,
-      },);
-      console.log("azeaze",response)
+      });
+      console.log("Response:", response)
       if (response.error) {
         throw new Error(response.message);
       }
-  
+
       setNewMessage(response.data);
       setTextMessage("");
     } catch (error) {
@@ -132,8 +110,6 @@ export const ChatContextProvider = ({ children, user }) => {
       setSendTextMessageError(error.message);
     }
   }, []);
-  
-  
 
   const updateCurrentChat = useCallback((chat) => {
     setCurrentChat(chat);
@@ -153,16 +129,32 @@ export const ChatContextProvider = ({ children, user }) => {
         throw new Error(response.data.message);
       }
 
-      setUserChats((prevChats) => [...prevChats, response.data]);
-      return response.data;
+      // setUserChats((prevChats) => {
+      //   if (prevChats === null) {
+      //     console.log(response.data.data);
+      //     return [response.data.data];
+          
+      //   }
+      //   return [...prevChats, response.data.data];
+      // });
+  
+      return response.data.data;
     } catch (error) {
       console.error("Error creating chat:", error);
       throw error;
     }
   }, []);
 
- 
-
+  const getUserById = async (userId) => {
+    try {
+      const response = await axios.get(`http://localhost:3000/internaute/getById/${userId}`);
+      return response.data.data; // Return the entire user data object
+    } catch (error) {
+      console.error("Error fetching user by ID:", error);
+      return null; // Return null or handle the error as needed
+    }
+  };
+  
   return (
     <ChatContext.Provider
       value={{
@@ -177,7 +169,9 @@ export const ChatContextProvider = ({ children, user }) => {
         isMessagesLoading,
         messagesError,
         sendTextMessage,
-      
+        users,
+        loadingUsers,
+        getUserById,
       }}
     >
       {children}

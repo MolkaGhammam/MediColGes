@@ -2,23 +2,31 @@ import React, { useContext } from "react";
 import { ChatContext } from "../../context/ChatContext";
 
 const PotentialChats = () => {
-  const { potentialChats, createNewDiscussion } = useContext(ChatContext);
-  console.log("pchats", potentialChats);
+  const { users, loadingUsers, createChat, updateCurrentChat } = useContext(ChatContext);
+  const loggedInUserId = localStorage.getItem("USER_ID");
+
   const handleUserClick = (user) => {
-    createNewDiscussion(user);
+    // Assuming user._id is the ID of the clicked user
+    createChat(loggedInUserId, user._id);
+    updateCurrentChat(user);
   };
 
   return (
     <div className="all-users">
-    
-      {potentialChats &&
-        potentialChats.map((user, index) => (
-          <div className="single-user" key={index} >
-            {user.data.data.nom}
-
-            <span className="user-online"></span>
-          </div>
-        ))}
+      {loadingUsers ? (
+        <p>Loading users...</p>
+      ) : (
+        Array.isArray(users) && users.length > 0 ? (
+          users.map((user, index) => (
+            <div className={`single-user ${user.connected ? 'connected' : ''}`} key={user._id} onClick={() => handleUserClick(user)}>
+              <span className="status-dot"></span>
+              {user.nom} {user.prenom}
+            </div>
+          ))
+        ) : (
+          <p>No users available.</p>
+        )
+      )}
     </div>
   );
 };

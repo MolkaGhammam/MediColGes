@@ -2,11 +2,14 @@
   height: 100%;
   display: flex;
   flex-direction: column;
+  padding: 20px;
+  background-color: #f8f9fa;
 }
 
 .chat-header {
   padding: 10px;
   background-color: #f0f0f0;
+  border-bottom: 1px solid #ccc;
 }
 
 .messages {
@@ -17,9 +20,11 @@
 
 .message {
   max-width: 70%;
-  padding: 8px 12px;
+  padding: 10px;
   border-radius: 8px;
-  background-color: #e2e2e2;
+  margin: 10px;
+  font-weight: 500;
+  transition: transform 0.2s ease-in-out;
 }
 
 .message.self {
@@ -28,9 +33,15 @@
   color: white;
 }
 
+.message.received {
+  align-self: flex-start;
+  background-color: #f0f0f0;
+  color: #333;
+}
+
 .message-time {
-  margin-left: 8px;
   font-size: 0.8rem;
+  color: #888;
 }
 
 .chat-input {
@@ -57,10 +68,38 @@
   width: 20px;
   height: 20px;
 }
+
 .sent-message {
-  color: green; /* Couleur verte pour les messages de l'utilisateur connecté */
+  color: #084c96;
+  font-weight: bold;
 }
 
 .received-message {
-  color: gray; /* Couleur grise pour les messages reçus */
+  color: #333;
+  font-weight: bold;
+}
+
+.message:hover {
+  transform: scale(1.02);
+}
+@keyframes swing {
+  0% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(-10px);
+  }
+  100% {
+    transform: translateX(10px);
+  }
+}
+.status-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background-color: grey;
+}
+
+.status-dot.online {
+  background-color: green;
 }

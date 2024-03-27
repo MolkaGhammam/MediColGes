@@ -1,17 +1,22 @@
-import React, { useContext, useEffect, useState } from "react";
+import React, { useContext, useEffect, useRef, useState } from "react";
 import { ChatContext } from "../../context/ChatContext";
 import { Stack } from "react-bootstrap";
 import moment from "moment";
 import InputEmoji from "react-input-emoji";
 import axios from "axios";
 import "../chat/ChatBox.css";
+import { BiPaperclip } from "react-icons/bi";
 
 const ChatBox = () => {
-  const { currentChat,user, isMessagesLoading, sendTextMessage } = useContext(ChatContext);
+  const { currentChat, user, isMessagesLoading, sendTextMessage } = useContext(ChatContext);
   const loggedInUserData = JSON.parse(localStorage.getItem("USER"));
 
   const [messages, setMessages] = useState([]);
   const [textMessage, setTextMessage] = useState("");
+   const scroll = useRef();
+useEffect(()=>{
+scroll.current?.scrollIntoView({ behavior: "smooth"});
+},[messages]);
 
   useEffect(() => {
     const fetchMessages = async () => {
@@ -22,42 +27,76 @@ const ChatBox = () => {
       try {
         const response = await axios.get(`http://localhost:3000/api/messages/${currentChat._id}`);
         setMessages(response.data);
-       
-    
-    
-
-     
-       
       } catch (error) {
         console.error("Error fetching messages:", error);
       }
     };
 
     fetchMessages();
-  }, [currentChat, messages]); // Add messages as a dependency
+  }, [currentChat]);
 
   if (!currentChat) {
     return (
-      <p style={{ textAlign: "center", width: "100%" }}>
+      <p
+        style={{
+          textAlign: "center",
+          width: "100%",
+          padding: "20px",
+          fontSize: "1.5rem",
+          color: "#555",
+          fontStyle: "italic",
+          border: "2px dashed #aaa",
+          borderRadius: "10px",
+          backgroundColor: "#f7f7f7",
+          boxShadow: "0 2px 4px rgba(0, 0, 0, 0.1)",
+          animation: "swing 2s ease-in-out infinite",
+        }}
+      >
         No conversation selected yet...
       </p>
     );
   }
 
-  if (isMessagesLoading) {
-    return (
-      <p style={{ textAlign: "center", width: "100%" }}>
-        Loading Chat...
-      </p>
-    );
-  }
+  const handleSendMessage = async () => {
+    const newMessage = {
+      chatId: currentChat._id,
+      senderId: loggedInUserData.data.data._id,
+      text: textMessage,
+    };
 
-  const handleSendMessage = () => {
-   sendTextMessage(textMessage, user, currentChat, setTextMessage, messages);
-  
-    console.log("test",messages[0].senderId)
-    ;
-    console.log("user", loggedInUserData.data.data._id);
+    try {
+      await axios.post("http://localhost:3000/api/messages", newMessage);
+      setMessages([...messages, newMessage]);
+      setTextMessage("");
+    } catch (error) {
+      console.error("Error sending message:", error);
+    }
+  };
+
+  const handleFileChange = (event) => {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const imageData = e.target.result;
+      const newMessage = {
+        chatId: currentChat._id,
+        senderId: loggedInUserData.data.data._id,
+        text: imageData,
+        isImage: true,
+      };
+
+      try {
+        axios.post("http://localhost:3000/api/messages", newMessage);
+        setMessages([...messages, newMessage]);
+        setTextMessage("");
+      } catch (error) {
+        console.error("Error sending message:", error);
+      }
+    };
+
+    reader.readAsDataURL(file);
   };
 
   return (
@@ -69,26 +108,65 @@ const ChatBox = () => {
       </div>
       <Stack gap={3} className="messages">
         {messages && messages.length > 0 ? (
-          messages.map((message) => (
+          messages.map((message, index) => (
             <Stack
-            key={message._id}
-            className={`message ${message.senderId === loggedInUserData?.data?.data?._id ? "self align-self-end" : "align-self-start"} flex-grow-0`}
-          >
-            <span className={message.senderId === loggedInUserData?.data?.data?._id ? "sent-message" : "received-message"}>{message.text}</span>
-            <span className="message-time">{moment(message.createdAt).calendar()}</span>
-          </Stack>
-          
+              key={index}
+              className={`message ${
+                message.senderId === loggedInUserData.data.data._id
+                  ? "self align-self-end"
+                  : "align-self-start"
+              } flex-grow-0`}
+            >
+              {message.isImage ? (
+                <img src={message.text} alt="Sent Image" />
+              ) : (
+                <span
+                  className={
+                    message.senderId === loggedInUserData.data.data._id
+                      ? "sent-message"
+                      : "received-message"
+                  }
+                 ref = {scroll} 
+                >
+                  {message.text}
+                </span>
+              )}
+              <span className="message-time">
+                {moment(message.createdAt).calendar()}
+              </span>
+            </Stack>
           ))
         ) : (
           <p>No messages</p>
         )}
       </Stack>
       <Stack direction="horizontal" gap={3} className="chat-input flex-grow-0">
-        <InputEmoji value={textMessage} onChange={setTextMessage} fontFamily="nunito" borderColor="rgba(72,112,223, 0.2)" />
+        <InputEmoji
+          value={textMessage}
+          onChange={setTextMessage}
+          fontFamily="nunito"
+          borderColor="rgba(72,112,223, 0.2)"
+        />
+        <label htmlFor="file-upload" className="send-btn">
+          <BiPaperclip />
+        </label>
+        <input
+          id="file-upload"
+          type="file"
+          style={{ display: "none" }}
+          onChange={handleFileChange}
+        />
         <button className="send-btn" onClick={handleSendMessage}>
-          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" className="bi bi-send" viewBox="0 0 16 16">
-            <path d="M15.854.146a.5.5 0 0 1 .11.54l-5.819 14.547a.75.75 0 0 1-1.329.124l-3.178-4.995L.643 7.184a.75.75 0 0 1 .124-1.33L15.314.037a.5.5 0 0 1 .54.11ZM6.636 10.07l2.761 4.338L14.13 2.576zm6.787-8.201L1.591 6.602l4.339 2.76z"/>
-          </svg>   
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="16"
+            height="16"
+            fill="currentColor"
+            className="bi bi-send"
+            viewBox="0 0 16 16"
+          >
+            <path d="M15.854.146a.5.5 0 0 1 .11.54l-5.819 14.547a.75.75 0 0 1-1.329.124l-3.178-4.995L.643 7.184a.75.75 0 0 1 .124-1.33L15.314.037a.5.5 0 0 1 .54.11ZM6.636 10.07l2.761 4.338L14.13 2.576zm6.787-8.201L1.591 6.602l4.339 2.76z" />
+          </svg>
         </button>
       </Stack>
     </Stack>

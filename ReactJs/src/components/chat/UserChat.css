@@ -1,51 +1,34 @@
-.user-chat {
-  padding: 20px;
-  border-bottom: 1px solid #ccc;
-}
-
-.user-info {
-  flex: 1.5;
-  display: flex;
-  align-items: center;
-}
 
 .user-avatar {
-  width: 60px;
-  height: 60px;
+  width: 70px;
+  height: 70px;
   border-radius: 50%;
   background-color: #193f8b;
   display: flex;
   justify-content: center;
   align-items: center;
-  font-size: 1.5rem;
+  font-size: 1.8rem;
   font-weight: bold;
   color: #fff;
   position: relative;
+  overflow: hidden; 
 }
 
-.message-count {
-  position: absolute;
-  top: -10px;
-  right: -10px;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
+.user-avatar:hover {
   background-color: #007bff;
-  color: white;
-  font-size: 0.8rem;
-  display: flex;
-  justify-content: center;
-  align-items: center;
 }
 
 .user-details {
-  margin-left: 6px;
+  margin-left: 20px;
 }
 
 .user-name {
   font-weight: bold;
-  font-size: 1.2rem;
+  font-size: 1.5rem;
+  color: #333;
+  white-space: nowrap;
 }
+
 
 .new-text-message {
   font-size: 14px;
@@ -58,11 +41,14 @@
   font-weight: bold;
   text-transform: uppercase;
   margin-top: 10px;
+  transition: color 0.5s ease-in-out; /* Ajoutez la transition ici */
 }
 
 .user-status.online {
   color: #28a745;
+  transition: color 0.5s ease-in-out; 
 }
+
 
 .user-status.offline {
   color: #dc3545;
@@ -73,7 +59,7 @@
 }
 
 .chat-meta {
-  min-width: 120px;
+  min-width: 200px;
   text-align: right;
 }
 
@@ -81,5 +67,3 @@
   font-size: 0.7rem;
   color: #888;
 }
-
-

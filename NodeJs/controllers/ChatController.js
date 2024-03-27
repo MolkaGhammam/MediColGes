@@ -43,15 +43,7 @@ const findChat = async (req, res) => {
             members: { $all: [firstId, secondId] },
         });
 
-        // Récupérer les détails de l'utilisateur à partir de son ID
-        const firstUserDetails = await userModel.getUserDetails(firstId);
-        const secondUserDetails = await userModel.getUserDetails(secondId);
-
-        res.status(200).json({
-            chat,
-            firstUserDetails,
-            secondUserDetails
-        });
+        res.status(200).json(chat);
     } catch (error) {
         console.log(error);
         res.status(500).json(error);
