@@ -1,7 +1,7 @@
 import React, { createContext, useState, useEffect, useCallback } from "react";
 import { baseUrl, getRequest, postRequest } from "../utils/services";
 import axios from "axios";
-
+import io from "socket.io-client";
 
 export const ChatContext = createContext();
 
@@ -20,27 +20,7 @@ export const ChatContextProvider = ({ children, user }) => {
   const [users, setUsers] = useState([]);
   const [loadingUsers, setLoadingUsers] = useState(false);
   const [onlineUsers, setOnlineUsers] = useState([]);
-
-  // useEffect(() => {
-  //   const newSocket = io("http://localhost:3000");
-  //   setSocket(newSocket);
-
-  //   return () => {
-  //     newSocket.disconnect();
-  //   };
-  // }, [user]);
-
-  // useEffect(() => {
-  //   if (socket === null) return;
-  //   socket.emit("addNewUser", userId);
-  //   socket.on("getOnlineUsers", (res) => {
-  //     setOnlineUsers(res);
-  //   });
-  // }, [socket]);
-  
-  // useEffect(() => {
-  //   console.log("onlineUsers", onlineUsers);
-  // }, [onlineUsers]);
+  const [socket, setSocket] = useState(null);
 
   useEffect(() => {
     const fetchUsers = async () => {
@@ -85,6 +65,53 @@ export const ChatContextProvider = ({ children, user }) => {
 
     getMessages();
   }, [currentChat]);
+  
+  console.log("onlineUsers", onlineUsers);
+  useEffect(() => {
+    const newSocket = io("http://localhost:3001");
+    setSocket(newSocket);
+
+    return () => {
+      newSocket.disconnect();
+    };
+  }, [user]);
+
+  useEffect(() => {
+    if (socket === null) return;
+    
+    socket.emit("addNewUser", userId);
+    socket.on("getOnlineUsers",(res)=>{
+      setOnlineUsers(res);
+    });
+
+    // Cleanup
+    return () => {
+      socket.off("getOnlineUsers");
+    };
+  }, [socket, userId]);
+
+  // Send Message
+  useEffect(() => {
+    if (socket === null || !newMessage) return;
+
+    const recipientId = currentChat?.members?.find((id) => id !== user?._id);
+
+    socket.emit("sendMessage", { ...newMessage, recipientId });
+  }, [socket, newMessage, currentChat, user]);
+
+  // Receive Message
+  useEffect(() => {
+    if (socket === null) return;
+
+    socket.on("getMessage", (receivedMessage) => {
+      setMessages((prevMessages) => [...prevMessages, receivedMessage]);
+    });
+
+    // Cleanup
+    return () => {
+      socket.off("getMessage");
+    };
+  }, [socket]);
 
   const sendTextMessage = useCallback(async (textMessage, sender, currentChatId, setTextMessage, messages) => {
     if (!textMessage) {
@@ -98,7 +125,7 @@ export const ChatContextProvider = ({ children, user }) => {
         senderId: currentChatId?.members[1],
         text: textMessage,
       });
-      console.log("Response:", response)
+
       if (response.error) {
         throw new Error(response.message);
       }
@@ -117,63 +144,56 @@ export const ChatContextProvider = ({ children, user }) => {
 
   const createChat = useCallback(async (firstId, secondId) => {
     try {
-      const response = await axios.post(
+      const response = await postRequest(
         `${baseUrl}/chats`,
         JSON.stringify({
           firstId,
           secondId,
         })
       );
-
-      if (response.data.error) {
-        throw new Error(response.data.message);
-      }
-
-      // setUserChats((prevChats) => {
-      //   if (prevChats === null) {
-      //     console.log(response.data.data);
-      //     return [response.data.data];
-          
-      //   }
-      //   return [...prevChats, response.data.data];
-      // });
   
-      return response.data.data;
+      if (response.error) {
+        console.log("Error creating chat:", response);
+        return;
+      }
+  
+      setUserChats((prev) => [...prev, response]);
     } catch (error) {
       console.error("Error creating chat:", error);
-      throw error;
     }
   }, []);
+  
 
   const getUserById = async (userId) => {
     try {
       const response = await axios.get(`http://localhost:3000/internaute/getById/${userId}`);
-      return response.data.data; // Return the entire user data object
+      return response.data.data;
     } catch (error) {
       console.error("Error fetching user by ID:", error);
-      return null; // Return null or handle the error as needed
+      return null;
     }
   };
-  
+
+  const contextValue = {
+    userChats,
+    isUserChatsLoading,
+    userChatsError,
+    potentialChats,
+    currentChat,
+    createChat,
+    updateCurrentChat,
+    messages,
+    isMessagesLoading,
+    messagesError,
+    sendTextMessage,
+    users,
+    loadingUsers,
+    getUserById,
+    onlineUsers,
+  };
+
   return (
-    <ChatContext.Provider
-      value={{
-        userChats,
-        isUserChatsLoading,
-        userChatsError,
-        potentialChats,
-        currentChat,
-        createChat,
-        updateCurrentChat,
-        messages,
-        isMessagesLoading,
-        messagesError,
-        sendTextMessage,
-        users,
-        loadingUsers,
-        getUserById,
-      }}
-    >
+    <ChatContext.Provider value={contextValue}>
       {children}
     </ChatContext.Provider>
   );

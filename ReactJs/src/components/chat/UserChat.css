@@ -41,22 +41,50 @@
   font-weight: bold;
   text-transform: uppercase;
   margin-top: 10px;
-  transition: color 0.5s ease-in-out; /* Ajoutez la transition ici */
+  display: flex;
+  align-items: center;
+}
+
+.user-status-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 5px;
 }
 
 .user-status.online {
-  color: #28a745;
-  transition: color 0.5s ease-in-out; 
+  color: #28a745; /* Green color for online status */
 }
 
 
 .user-status.offline {
-  color: #dc3545;
+  color: #dc3545; /* Red color for offline status */
 }
 
-.user-status.away {
-  color: #ffc107;
+.user-status.offline .user-status-dot {
+  background-color: #dc3545; /* Red dot for offline status */
 }
+
+.user-status  {
+  width: 16px; /* Adjust icon size as needed */
+  height: 16px;
+  margin-right: 5px;
+}
+
+.user-status.online  {
+  fill: #28a745; /* Green color for online lamp icon */
+}
+
+.user-status.offline {
+  fill: #dc3545; /* Red color for offline lamp icon */
+}
+
+
+.user-status.away .user-status-dot {
+  background-color: #ffc107; /* Yellow dot for away status */
+}
+
 
 .chat-meta {
   min-width: 200px;

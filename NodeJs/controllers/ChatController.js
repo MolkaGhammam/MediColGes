@@ -15,6 +15,7 @@ const createChat = async (req, res) => {
         });
 
         const response = await newChat.save();
+        res.setHeader('Access-Control-Allow-Origin', 'http://localhost:5173'); // Set the CORS header
         res.status(200).json(response);
 
     } catch (error) {

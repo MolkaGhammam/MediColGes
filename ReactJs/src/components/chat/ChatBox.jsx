@@ -58,6 +58,12 @@ scroll.current?.scrollIntoView({ behavior: "smooth"});
   }
 
   const handleSendMessage = async () => {
+    // Vérifier si le texte du message est vide ou null
+  if (!textMessage || textMessage.trim() === "") {
+    console.log("Empty message. Please type something...");
+    return;
+  }
+
     const newMessage = {
       chatId: currentChat._id,
       senderId: loggedInUserData.data.data._id,

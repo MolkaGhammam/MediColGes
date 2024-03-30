@@ -1,10 +1,12 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useContext } from "react";
 import { Stack } from "react-bootstrap";
 import { format } from "date-fns";
 import "../chat/UserChat.css"; // Import the CSS file for styling
+import { ChatContext } from "../../context/ChatContext";
 
 const UserChat = ({ chat, user, getUserById }) => {
   const [receiver, setReceiver] = useState(null);
+  const { onlineUsers } = useContext(ChatContext);
 
   // Fonction pour formater la date
   const formatDate = (dateString) => {
@@ -22,41 +24,31 @@ const UserChat = ({ chat, user, getUserById }) => {
     fetchReceiver();
   }, [chat, user, getUserById]);
 
-  const userStatus = "Online"; // Statut statique pour l'exemple
+  // Determine the user's online status based on the onlineUsers context
+  const userStatus = onlineUsers.some((u) => u.userId === receiver?._id)
+    ? "Online"
+    : "Offline";
 
-  // Déterminer la classe du point vert en fonction du statut de l'utilisateur
-  const statusDotClass = userStatus === "Online" ? "user-status-dot" : "";
-
-//   return (
-//     <div className="">
-//       <Stack direction="horizontal" gap={3} className=" align-items-center p-2 justify-content-between">
-//         <div className="user-info d-flex align-items-center">
-//           <div className="user-avatar">
-//             {user.data.data.nom.charAt(0)}
-//             {user.data.data.prenom.charAt(0)}
-//           </div>
-//           <div className="user-details">
-//             <div className="user-name">{user.data.data.nom} {user.data.data.prenom}</div>
-//             {userStatus && <div className={`user-status ${userStatus.toLowerCase()}`}>{userStatus}</div>}
-//           </div>
-//         </div>
-//         <div className="chat-meta d-flex flex-column align-items-end">
-//           <div className="chat-date">{formatDate(chat?.createdAt)}</div>
-//         </div>
-//       </Stack>
-//     </div>
-//   );
-// };
   return (
     <div className="">
-      <Stack direction="horizontal" gap={3} className=" align-items-center p-2 justify-content-between">
+      <Stack
+        direction="horizontal"
+        gap={3}
+        className="align-items-center p-2 justify-content-between"
+      >
         <div className="user-info d-flex align-items-center">
-          <div className="user-avatar">
-          {receiver ? receiver.nom.charAt(0) : ""}
-          </div>
+          <div className="user-avatar">{receiver ? receiver.nom.charAt(0) : ""}</div>
           <div className="user-details">
-          <div className="user-name">{receiver ? `${receiver.nom} ${receiver.prenom}` : ""}</div>
-            {userStatus && <div className={`user-status ${userStatus.toLowerCase()}`}>{userStatus}</div>}
+            <div className="user-name">{receiver ? `${receiver.nom} ${receiver.prenom}` : ""}</div>
+            {/* Display the dynamic online status with lamp icons */}
+            <div className={`user-status ${userStatus.toLowerCase()}`}>
+              <img
+                className="lamp-icon"
+                src={userStatus === "Online" ? "online-lamp-icon.svg" : "offline-lamp-icon.svg"}
+                alt={userStatus === "Online" ? "Online Lamp" : "Offline Lamp"}
+              />
+              {userStatus}
+            </div>
           </div>
         </div>
         <div className="chat-meta d-flex flex-column align-items-end">

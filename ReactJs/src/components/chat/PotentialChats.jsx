@@ -1,32 +1,45 @@
-import React, { useContext } from "react";
+import React, { useContext, useEffect, useState } from "react";
 import { ChatContext } from "../../context/ChatContext";
 
 const PotentialChats = () => {
-  const { users, loadingUsers, createChat, updateCurrentChat } = useContext(ChatContext);
+  const { onlineUsers, createChat, getUserById } = useContext(ChatContext);
   const loggedInUserId = localStorage.getItem("USER_ID");
+  const [userNames, setUserNames] = useState({});
+  const firstId = '65e6e8694bdf7e7c185982f1';
+  const secondId = '65f41940ed958f8ea3c1ccbc';
 
-  const handleUserClick = (user) => {
-    // Assuming user._id is the ID of the clicked user
-    createChat(loggedInUserId, user._id);
-    updateCurrentChat(user);
+  useEffect(() => {
+    const fetchUserNames = async () => {
+      const names = {};
+      for (const user of onlineUsers) {
+        const userData = await getUserById(user.userId);
+        names[user.userId] = `${userData.nom} ${userData.prenom}`;
+      }
+      setUserNames(names);
+    };
+
+    fetchUserNames();
+  }, [onlineUsers, getUserById]);
+
+  const handleCreateChat = () => {
+    createChat(firstId, secondId);
   };
 
   return (
     <div className="all-users">
-      {loadingUsers ? (
-        <p>Loading users...</p>
+      {onlineUsers.length > 0 ? (
+        onlineUsers.map((user, index) => (
+          <div className={`single-user`} key={index} onClick={() => createChat(loggedInUserId, user.userId)}>
+            {userNames[user.userId] || "Unknown User"} {/* Display the name or "Unknown User" if name not available */}
+            <span className={onlineUsers.some((u) => u.userId === user.userId) ? "user-online" : ""}></span>
+          </div>
+        ))
       ) : (
-        Array.isArray(users) && users.length > 0 ? (
-          users.map((user, index) => (
-            <div className={`single-user ${user.connected ? 'connected' : ''}`} key={user._id} onClick={() => handleUserClick(user)}>
-              <span className="status-dot"></span>
-              {user.nom} {user.prenom}
-            </div>
-          ))
-        ) : (
-          <p>No users available.</p>
-        )
+        <p>No online users available.</p>
       )}
+      
+      {/* Button to create a chat */}
+      {/* <button onClick={handleCreateChat}>Create Chat</button> */}
     </div>
   );
 };
