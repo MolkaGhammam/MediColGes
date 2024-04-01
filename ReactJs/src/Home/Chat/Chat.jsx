@@ -10,7 +10,7 @@ import logo from "../Chat/logo.png";
 
 const Chat = () => {
   const [userChats, setUserChats] = useState([]);
-  const { updateCurrentChat, getUserById, createChat } = useContext(ChatContext); // Add createChat
+  const { currentChat, updateCurrentChat, getUserById, createChat } = useContext(ChatContext); // Use currentChat
   const [isLoadingChats, setIsLoadingChats] = useState(false);
   const [loggedInUser, setLoggedInUser] = useState(null);
   const accessToken = localStorage.getItem("accessToken");
@@ -79,10 +79,8 @@ const Chat = () => {
               )}
             </div>
           </Stack>
-          <ChatBox user={userChats} />
+          <ChatBox currentChat={currentChat} />
           <PotentialChats />
-          {/* Button to create a chat with static IDs */}
-          {/* <button onClick={handleCreateStaticChat}>Create Static Chat</button> */}
         </Stack>
       </div>
     </Container>

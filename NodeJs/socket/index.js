@@ -29,7 +29,7 @@ io.on("connection", (socket) => {
   });
 
   socket.on("sendMessage", (message) => {
-    const user = onlineUsers.find((user) => user.userId === message.recipientId);
+    const user = onlineUsers.find((user) => user.userId === message.receiverId);
   
     if (user) {
       io.to(user.socketId).emit("getMessage", message);

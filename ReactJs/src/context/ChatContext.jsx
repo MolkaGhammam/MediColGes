@@ -1,3 +1,4 @@
+// ChatContext.js
 import React, { createContext, useState, useEffect, useCallback } from "react";
 import { baseUrl, getRequest, postRequest } from "../utils/services";
 import axios from "axios";
@@ -20,7 +21,7 @@ export const ChatContextProvider = ({ children, user }) => {
   const [users, setUsers] = useState([]);
   const [loadingUsers, setLoadingUsers] = useState(false);
   const [onlineUsers, setOnlineUsers] = useState([]);
-  const [socket, setSocket] = useState(null);
+  const [socket, setSocket] = useState(null); // Ajoutez socket ici
 
   useEffect(() => {
     const fetchUsers = async () => {
@@ -66,7 +67,6 @@ export const ChatContextProvider = ({ children, user }) => {
     getMessages();
   }, [currentChat]);
   
-  console.log("onlineUsers", onlineUsers);
   useEffect(() => {
     const newSocket = io("http://localhost:3001");
     setSocket(newSocket);
@@ -80,6 +80,7 @@ export const ChatContextProvider = ({ children, user }) => {
     if (socket === null) return;
     
     socket.emit("addNewUser", userId);
+    // console.log('socket userId: ',userId)
     socket.on("getOnlineUsers",(res)=>{
       setOnlineUsers(res);
     });
@@ -92,26 +93,46 @@ export const ChatContextProvider = ({ children, user }) => {
 
   // Send Message
   useEffect(() => {
-    if (socket === null || !newMessage) return;
-
-    const recipientId = currentChat?.members?.find((id) => id !== user?._id);
-
-    socket.emit("sendMessage", { ...newMessage, recipientId });
+    if (socket === null || !newMessage ) {
+      console.log("Socket is null or newMessage is null, cannot send message.");
+      return;
+    }
+    console.log("Sending Message:", newMessage);
+    const receiverId = currentChat?.members.find((member) => member !== user.data.data._id);
+    console.log("Receiver ID:", receiverId);
+    socket.emit("sendMessage", { ...newMessage, receiverId });
   }, [socket, newMessage, currentChat, user]);
+  
+  
 
-  // Receive Message
+  // receive message
   useEffect(() => {
-    if (socket === null) return;
-
-    socket.on("getMessage", (receivedMessage) => {
-      setMessages((prevMessages) => [...prevMessages, receivedMessage]);
+    if (socket === null) {
+      console.log("Socket is null, cannot listen for messages.");
+      return;
+    }
+  
+    console.log("Setting up listener for getMessage event...");
+  
+    socket.on("getMessage", (res) => {
+      console.log("Received message:", res);
+      
+      if (currentChat?._id !== res.chatId) {
+        console.log("Message is for a different chat, skipping.");
+        return;
+      }
+  
+      console.log("Updating messages state...");
+      setMessages((prev) => [...prev, res]);
     });
-
-    // Cleanup
+  
     return () => {
+      console.log("Cleaning up getMessage listener...");
       socket.off("getMessage");
     };
-  }, [socket]);
+  }, [socket, currentChat]);
+  
+
 
   const sendTextMessage = useCallback(async (textMessage, sender, currentChatId, setTextMessage, messages) => {
     if (!textMessage) {
@@ -190,6 +211,7 @@ export const ChatContextProvider = ({ children, user }) => {
     loadingUsers,
     getUserById,
     onlineUsers,
+    socket, 
   };
 
   return (

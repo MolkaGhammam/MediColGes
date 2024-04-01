@@ -13,7 +13,7 @@ const UserChat = ({ chat, user, getUserById }) => {
     const date = new Date(dateString);
     return format(date, "MMM dd, yyyy hh:mm a");
   };
-
+  
   useEffect(() => {
     const fetchReceiver = async () => {
       const receiverId = chat?.members.find((member) => member !== user.data.data._id);

@@ -8,15 +8,17 @@ import "../chat/ChatBox.css";
 import { BiPaperclip } from "react-icons/bi";
 
 const ChatBox = () => {
-  const { currentChat, user, isMessagesLoading, sendTextMessage } = useContext(ChatContext);
+  const { currentChat, user, getUserById, isMessagesLoading, sendTextMessage, onlineUsers } = useContext(ChatContext);
   const loggedInUserData = JSON.parse(localStorage.getItem("USER"));
 
   const [messages, setMessages] = useState([]);
   const [textMessage, setTextMessage] = useState("");
-   const scroll = useRef();
-useEffect(()=>{
-scroll.current?.scrollIntoView({ behavior: "smooth"});
-},[messages]);
+  const [receiver, setReceiver] = useState(null);
+  const scroll = useRef();
+
+  useEffect(() => {
+    scroll.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages]);
 
   useEffect(() => {
     const fetchMessages = async () => {
@@ -31,38 +33,48 @@ scroll.current?.scrollIntoView({ behavior: "smooth"});
         console.error("Error fetching messages:", error);
       }
     };
+    
 
     fetchMessages();
   }, [currentChat]);
+  
 
-  if (!currentChat) {
-    return (
-      <p
-        style={{
-          textAlign: "center",
-          width: "100%",
-          padding: "20px",
-          fontSize: "1.5rem",
-          color: "#555",
-          fontStyle: "italic",
-          border: "2px dashed #aaa",
-          borderRadius: "10px",
-          backgroundColor: "#f7f7f7",
-          boxShadow: "0 2px 4px rgba(0, 0, 0, 0.1)",
-          animation: "swing 2s ease-in-out infinite",
-        }}
-      >
-        No conversation selected yet...
-      </p>
-    );
-  }
-
+  useEffect(() => {
+    const fetchReceiver = async () => {
+      // console.log("Current Chat:", currentChat);
+      // console.log("User:", loggedInUserData);
+  
+      if (!currentChat || !loggedInUserData || !currentChat.members) {
+        // console.log("Chat, User, or Members is undefined");
+        return;
+      }
+  
+      const receiverId = currentChat.members.find((member) => member !== loggedInUserData.data.data._id);
+      // console.log("Receiver ID:", receiverId);
+  
+      if (!receiverId) {
+        // console.log("Receiver ID is undefined");
+        return;
+      }
+  
+      try {
+        const user2 = await getUserById(receiverId);
+        // console.log("User2:", user2);
+        setReceiver(user2);
+      } catch (error) {
+        console.error("Error fetching recipient:", error);
+      }
+    };
+  
+    fetchReceiver();
+  }, [currentChat, user, getUserById]);
+  
+  
   const handleSendMessage = async () => {
-    // Vérifier si le texte du message est vide ou null
-  if (!textMessage || textMessage.trim() === "") {
-    console.log("Empty message. Please type something...");
-    return;
-  }
+    if (!textMessage || textMessage.trim() === "") {
+      console.log("Empty message. Please type something...");
+      return;
+    }
 
     const newMessage = {
       chatId: currentChat._id,
@@ -104,12 +116,33 @@ scroll.current?.scrollIntoView({ behavior: "smooth"});
 
     reader.readAsDataURL(file);
   };
+  if (!currentChat) {
+    return (
+      <p
+        style={{
+          textAlign: "center",
+          width: "100%",
+          padding: "20px",
+          fontSize: "1.5rem",
+          color: "#555",
+          fontStyle: "italic",
+          border: "2px dashed #aaa",
+          borderRadius: "10px",
+          backgroundColor: "#f7f7f7",
+          boxShadow: "0 2px 4px rgba(0, 0, 0, 0.1)",
+          animation: "swing 2s ease-in-out infinite",
+        }}
+      >
+        No conversation selected yet...
+      </p>
+    );
+  }
 
   return (
     <Stack gap={4} className="chat-box">
       <div className="chat-header">
         {messages && messages.length > 0 && (
-          <strong>{messages[0]?.senderName}</strong>
+          <strong>{receiver ? `${receiver.nom} ${receiver.prenom}` : ""}</strong>
         )}
       </div>
       <Stack gap={3} className="messages">
@@ -126,20 +159,11 @@ scroll.current?.scrollIntoView({ behavior: "smooth"});
               {message.isImage ? (
                 <img src={message.text} alt="Sent Image" />
               ) : (
-                <span
-                  className={
-                    message.senderId === loggedInUserData.data.data._id
-                      ? "sent-message"
-                      : "received-message"
-                  }
-                 ref = {scroll} 
-                >
+                <span className={message.senderId === loggedInUserData.data.data._id ? "sent-message" : "received-message"} ref={scroll}>
                   {message.text}
                 </span>
               )}
-              <span className="message-time">
-                {moment(message.createdAt).calendar()}
-              </span>
+              <span className="message-time">{moment(message.createdAt).calendar()}</span>
             </Stack>
           ))
         ) : (
