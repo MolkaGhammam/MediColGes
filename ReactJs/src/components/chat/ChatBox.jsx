@@ -36,7 +36,7 @@ const ChatBox = () => {
     
 
     fetchMessages();
-  }, [currentChat]);
+  }, [currentChat,messages]);
   
 
   useEffect(() => {
@@ -155,11 +155,12 @@ const ChatBox = () => {
                   ? "self align-self-end"
                   : "align-self-start"
               } flex-grow-0`}
+              
             >
               {message.isImage ? (
                 <img src={message.text} alt="Sent Image" />
               ) : (
-                <span className={message.senderId === loggedInUserData.data.data._id ? "sent-message" : "received-message"} ref={scroll}>
+                <span className={message.senderId === loggedInUserData.data.data._id ? "sent-message" : "received-message"} ref={scroll} >
                   {message.text}
                 </span>
               )}
