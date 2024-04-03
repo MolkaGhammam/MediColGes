@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useContext } from "react";
 import { Stack } from "react-bootstrap";
 import { format } from "date-fns";
-import "../chat/UserChat.css"; // Import the CSS file for styling
+import "./UserChat.css"; // Import the CSS file for styling
 import { ChatContext } from "../../context/ChatContext";
 
 const UserChat = ({ chat, user, getUserById }) => {

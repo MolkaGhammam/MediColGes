@@ -1,14 +1,27 @@
-const userModel = require("../models/userModel");
 const jwt = require('jsonwebtoken');
 
 module.exports = {
-    autorisation : async(req,res,next) =>{
-        const authHeader = req.headers['authorization']
-        if (!authHeader) return res.status(401).json({ success: false, message: "Token manquant", data: null });
-        jwt.verify(authHeader, process.env.ACCESS_TOKEN_SECRET, (err, donner) => {
-            if (err) return res.status(403).json({ success: false, message: "Token invalide", data: null });
-            req.user = donner
-            next()
-        })
+    autorisation: async (req, res, next) => {
+        const authHeader = req.headers['authorization'];
+        const token = authHeader && authHeader.split(" ")[1];
+        if (!token) {
+            return res.status(401).send("Authorization failed. No access token.");
+        }
+        jwt.verify(token, process.env.ACCESS_TOKEN_SECRET, (err, user) => {
+            if (err) {
+                // Vérifiez si l'erreur est due à un token expiré
+                if (err.name === "TokenExpiredError") {
+                    return res.status(401).json({
+                        success: false,
+                        message: "Token expired",
+                        expiredAt: err.expiredAt
+                    });
+                }
+                console.log(err);
+                return res.status(403).send("Could not verify token");
+            }
+            req.user = user;
+            next();
+        });
     }
-}
+};

@@ -1,8 +1,134 @@
-import React from "react";
+import React, { useState } from "react";
+import axios from "axios";
+import { useNavigate, Link } from "react-router-dom";
+import Swal from "sweetalert2";
+import { base_url } from "../baseUrl";
 
 function RegisterPatient() {
+  const [data, setData] = useState({});
+  const [isPasswordVisible, setIsPasswordVisible] = useState(false);
+  const [formErrors, setFormErrors] = useState({});
+  const navigate = useNavigate();
+
+  const togglePasswordVisibility = () => {
+    setIsPasswordVisible(!isPasswordVisible);
+  };
+
+  const validateForm = () => {
+    let errors = {};
+    const regex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/i; // Expression régulière pour valider l'email
+  
+    if (!data.prenom) {
+      errors.prenom = "First name is required.";
+    }
+  
+    if (!data.nom) {
+      errors.nom = "Last name is required.";
+    }
+  
+    if (!data.email) {
+      errors.email = "Email address is required.";
+    } else if (!regex.test(data.email)) {
+      errors.email = "Email address is invalid.";
+    }
+  
+    if (!data.password) {
+      errors.password = "Password is required.";
+    } else if (data.password.length < 6) {
+      errors.password = "Password must be at least 6 characters long.";
+    }
+  
+    setFormErrors(errors);
+    return Object.keys(errors).length === 0; // Returns true if no errors
+  };
+
+  
+  const onChangeHandle = (e) => {
+    setData({
+      ...data,
+      [e.target.name]: e.target.value,
+    });
+    console.log(data);
+  };
+
+  const onSubmitHandle = async (e) => {
+    e.preventDefault();
+    if (!validateForm()) return;
+
+    try {
+      const formData = new FormData();
+      formData.append("nom", data.nom);
+      formData.append("prenom", data.prenom);
+      formData.append("email", data.email);
+      formData.append("password", data.password);
+
+      const response = await axios.post(`${base_url}/patient/add`, formData, {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+      });
+
+      console.log(response.data);
+
+      const Toast = Swal.mixin({
+        toast: true,
+        position: "top-end",
+        showConfirmButton: false,
+        timer: 3000,
+        timerProgressBar: true,
+        didOpen: (toast) => {
+          toast.onmouseenter = Swal.stopTimer;
+          toast.onmouseleave = Swal.resumeTimer;
+        },
+      });
+      Toast.fire({
+        icon: "success",
+        title: "Please check your email to verify your account.",
+      });
+
+      navigate("/login");
+    } catch (error) {
+      const Toast = Swal.mixin({
+        toast: true,
+        position: "top-end",
+        showConfirmButton: false,
+        timer: 3000,
+        timerProgressBar: true,
+        didOpen: (toast) => {
+          toast.onmouseenter = Swal.stopTimer;
+          toast.onmouseleave = Swal.resumeTimer;
+        },
+      });
+      Toast.fire({
+        icon: "error",
+        title: "An error occurred during registration.",
+      });
+      console.error("Error register Patient :", error);
+    }
+  };
+
   return (
     <>
+      {/* Top alert START */}
+      <div
+        className="alert alert-warning py-2 m-0 bg-primary border-0 rounded-0 alert-dismissible fade show text-center overflow-hidden"
+        role="alert"
+      >
+        <p className="text-white m-0">
+          NOW AND ALWAYS, WE STAND WITH THE PEOPLE OF PALESTINE!{" "}
+          <img
+            src="./public/assets/images/palestine.png"
+            style={{ width: 35, height: "auto" }}
+          />
+        </p>
+        <button
+          type="button"
+          className="btn-close btn-close-white opacity-9 p-3"
+          data-bs-dismiss="alert"
+          aria-label="Close"
+        />
+      </div>
+      {/* Top alert END */}
       {/* **************** MAIN CONTENT START **************** */}
       <main>
         {/* =======================
@@ -16,7 +142,7 @@ Main Content START */}
                     {/* Vector Image */}
                     <div className="col-lg-6 d-md-flex align-items-center order-2 order-lg-1">
                       <div className="p-3 p-lg-5">
-                        <img src="assets/images/element/signin.svg" alt />
+                        <img src="assets/images/element/signin.svg" />
                       </div>
                       {/* Divider */}
                       <div className="vr opacity-1 d-none d-lg-block" />
@@ -24,37 +150,73 @@ Main Content START */}
                     {/* Information */}
                     <div className="col-lg-6 order-1">
                       <div className="p-4 p-sm-6">
-                        {/* Logo */}
-                        <a href="index.html">
-                          <img
-                            className="h-50px mb-4"
-                            src="assets/images/logo-icon.svg"
-                            alt="logo"
-                          />
-                        </a>
                         {/* Title */}
                         <h1 className="mb-2 h3">Create new account</h1>
                         <p className="mb-0">
-                          Already a member?<a href="sign-in.html"> Log in</a>
+                          Already a member?<Link to="/login"> Log in</Link>
                         </p>
                         {/* Form START */}
-                        <form className="mt-4 text-start">
+                        <form
+                          className="mt-4 text-start"
+                          onSubmit={onSubmitHandle}
+                        >
+                          {/* First name */}
+                          <div className="mb-3">
+                            <label className="form-label">First name</label>
+                            <input
+                              type="text"
+                              className="form-control"
+                              name="prenom"
+                              onChange={onChangeHandle}
+                            />
+                            {formErrors.prenom && <div className="text-danger mt-1"><i className="bi bi-exclamation-triangle"></i> {formErrors.prenom}</div>}
+                          </div>
+                          {/* Last name */}
+                          <div className="mb-3">
+                            <label className="form-label">Last name</label>
+                            <input
+                              type="text"
+                              className="form-control"
+                              name="nom"
+                              onChange={onChangeHandle}
+                            />
+                            {formErrors.nom && <div className="text-danger mt-1"><i className="bi bi-exclamation-triangle"></i> {formErrors.nom}</div>}
+                          </div>
                           {/* Email */}
                           <div className="mb-3">
-                            <label className="form-label">Enter email id</label>
-                            <input type="email" className="form-control" />
+                            <label className="form-label">Email address</label>
+                            <input
+                              type="email"
+                              className="form-control"
+                              name="email"
+                              onChange={onChangeHandle}
+                            />
+                            {formErrors.email && <div className="text-danger mt-1"><i className="bi bi-exclamation-triangle"></i> {formErrors.email}</div>}
                           </div>
                           {/* Password */}
                           <div className="mb-3 position-relative">
-                            <label className="form-label">Enter password</label>
+                            <label htmlFor="psw-input" className="form-label">
+                              Password
+                            </label>
                             <input
                               className="form-control fakepassword"
-                              type="password"
+                              type={isPasswordVisible ? "text" : "password"}
                               id="psw-input"
+                              name="password"
+                              onChange={onChangeHandle}
                             />
-                            <span className="position-absolute top-50 end-0 translate-middle-y p-0 mt-3">
-                              <i className="fakepasswordicon fas fa-eye-slash cursor-pointer p-2" />
+                            <span
+                              className="position-absolute top-50 end-0 translate-middle-y p-0 mt-3"
+                              onClick={togglePasswordVisibility}
+                              style={{ cursor: "pointer" }}
+                            >
+                              <i
+                                className={`fakepasswordicon fas ${
+                                  isPasswordVisible ? "fa-eye" : "fa-eye-slash"
+                                } cursor-pointer p-2`}
+                              ></i>
                             </span>
+                            {formErrors.password && <div className="text-danger mt-1"><i className="bi bi-exclamation-triangle"></i> {formErrors.password}</div>}
                           </div>
                           {/* Button */}
                           <div>
@@ -68,26 +230,14 @@ Main Content START */}
                           {/* Divider */}
                           <div className="position-relative my-4">
                             <hr />
-                            <p className="small position-absolute top-50 start-50 translate-middle bg-mode px-1 px-sm-2">
-                              Or sign in with
-                            </p>
-                          </div>
-                          {/* Google and facebook button */}
-                          <div className="vstack gap-3">
-                            <a href="#" className="btn btn-light mb-0">
-                              <i className="fab fa-fw fa-google text-google-icon me-2" />
-                              Sign in with Google
-                            </a>
+                            <p className="small position-absolute top-50 start-50 translate-middle bg-mode px-1 px-sm-2"></p>
                           </div>
                           {/* Copyright */}
                           <div className="text-primary-hover text-body mt-3 text-center">
                             {" "}
-                            Copyrights ©2023 Booking. Build by{" "}
-                            <a
-                              href="https://www.webestica.com/"
-                              className="text-body"
-                            >
-                              Webestica
+                            Copyrights ©2024 CoMediC. Build by{" "}
+                            <a href="https://esprit.tn/" className="text-body">
+                              ESPRIT
                             </a>
                             .{" "}
                           </div>

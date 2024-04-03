@@ -1,30 +1,38 @@
-const mongoose = require('mongoose');
-const bcrypt = require('bcrypt');
-const SuperAdmin = require('./models/superAdminModel');
+const mongoose = require("mongoose");
+const bcrypt = require("bcrypt");
+const SuperAdmin = require("./models/superAdminModel");
+const Color = require("colors");
 
 // Définition de l'option strictQuery à false pour éviter l'avertissement de dépréciation
-mongoose.set('strictQuery', false);
+//mongoose.set("strictQuery", false);
 
 // Options de connexion recommandées
-const options = {
-};
+const options = {};
 
 // URL de connexion MongoDB
-const url = "mongodb://0.0.0.0:27017/MediColGes";
+// const url = "mongodb://0.0.0.0:27017/MediColGes";
+const url =
+  "mongodb+srv://slouma:slouma@cluster0.w3oefhr.mongodb.net/MedicoGes?retryWrites=true&w=majority&appName=Cluster0";
 
 // Connexion à MongoDB avec gestion des promesses
-mongoose.connect(url, options).then(() => {
-  console.log('Connecté avec succès à MongoDB');
-  ensureSuperAdminExists();
-}).catch(err => {
-  console.error('Erreur lors de la connexion à MongoDB:', err);
-});
+mongoose
+  .connect(url, options)
+  .then(() => {
+    console.log("Connecté avec succès à MongoDB".bgMagenta.bgCyan);
+    ensureSuperAdminExists();
+  })
+  .catch((err) => {
+    console.error("Erreur lors de la connexion à MongoDB:", err);
+  });
 
 async function ensureSuperAdminExists() {
   try {
     const superAdminExists = await SuperAdmin.findOne();
     if (!superAdminExists) {
-      const hashedPassword = await bcrypt.hash(process.env.SUPERADMIN_PASSWORD, 10);
+      const hashedPassword = await bcrypt.hash(
+        process.env.SUPERADMIN_PASSWORD,
+        10
+      );
       const newSuperAdmin = new SuperAdmin({
         nom: process.env.SUPERADMIN_NOM,
         prenom: process.env.SUPERADMIN_PRENOM,
@@ -32,15 +40,17 @@ async function ensureSuperAdminExists() {
         image: process.env.SUPERADMIN_IMAGE,
         email: process.env.SUPERADMIN_EMAIL,
         password: hashedPassword,
+        updateProfile: true,
         verified: true,
+        confirmed: true,
       });
 
       await newSuperAdmin.save();
-      console.log('Le compte Super Admin a été créé avec succès.');
+      console.log("Le compte Super Admin a été créé avec succès.");
     } else {
-      console.log('Un compte Super Admin existe déjà.');
+      console.log("Un compte Super Admin existe déjà.".bgBlue.blue);
     }
   } catch (error) {
-    console.error('Erreur lors de la création du compte Super Admin:', error);
+    console.error("Erreur lors de la création du compte Super Admin:", error);
   }
 }

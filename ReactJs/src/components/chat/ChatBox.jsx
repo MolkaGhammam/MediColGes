@@ -16,9 +16,9 @@ const ChatBox = () => {
   const [receiver, setReceiver] = useState(null);
   const scroll = useRef();
 
-  useEffect(() => {
-    scroll.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages]);
+  // useEffect(() => {
+  //   scroll.current?.scrollIntoView({ behavior: "smooth" });
+  // }, [messages]);
 
   useEffect(() => {
     const fetchMessages = async () => {
@@ -160,8 +160,9 @@ const ChatBox = () => {
               {message.isImage ? (
                 <img src={message.text} alt="Sent Image" />
               ) : (
-                <span className={message.senderId === loggedInUserData.data.data._id ? "sent-message" : "received-message"} ref={scroll} >
-                  {message.text}
+                // <span className={message.senderId === loggedInUserData.data.data._id ? "sent-message" : "received-message"} ref={scroll} >
+                <span className={message.senderId === loggedInUserData.data.data._id ? "sent-message" : "received-message"} >
+                {message.text}
                 </span>
               )}
               <span className="message-time">{moment(message.createdAt).calendar()}</span>

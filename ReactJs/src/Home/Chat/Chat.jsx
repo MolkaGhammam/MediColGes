@@ -10,7 +10,7 @@ import logo from "../Chat/logo.png";
 
 const Chat = () => {
   const [userChats, setUserChats] = useState([]);
-  const { currentChat, updateCurrentChat, getUserById, createChat } = useContext(ChatContext); // Use currentChat
+  const { currentChat, updateCurrentChat, getUserById } = useContext(ChatContext); // Use currentChat
   const [isLoadingChats, setIsLoadingChats] = useState(false);
   const [loggedInUser, setLoggedInUser] = useState(null);
   const accessToken = localStorage.getItem("accessToken");
@@ -48,15 +48,15 @@ const Chat = () => {
 
   return (
     <Container className="text-center">
-      <div className="logo-container">
-        <img src={logo} alt="Logo" className="logo" />
-      </div>
-      <div className="logged-in-as-container">
+      {/* <div className="logo-container">
+        <img src={logo} alt="Logo" className="logo" width="10px" height="10px"  />
+      </div> */}
+      {/* <div className="logged-in-as-container">
         <h4 className="logged-in-as-text">
           Logged in as: {loggedInUser?.data?.data.nom} {loggedInUser?.data?.data.prenom}
         </h4>
-      </div>
-      <h2 className="chat-title">ChatBox</h2>
+      </div> */}
+      {/* <h2 className="chat-title">ChatBox</h2> */}
 
       <div className="scroll-container">
         <Stack direction="horizontal" gap={4} className="align-items-start">

@@ -18496,7 +18496,7 @@ a.badge:hover {
     z-index: 1100 !important;
   }
   .navbar-expand-xl .navbar-brand .navbar-brand-item {
-    height: 40px;
+    height: 100px;
     display: block;
     width: auto;
   }
@@ -20711,7 +20711,7 @@ body.dashboard main {
   }
 }
 .sidebar.navbar-expand-xl .sidebar-content {
-  padding: 0 1rem 1rem;
+  padding: 0 0.5rem 1rem;
   width: 16.25rem;
   height: 100%;
 }
