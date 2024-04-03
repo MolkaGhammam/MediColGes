@@ -1,7 +1,7 @@
 export const baseUrl = "http://localhost:3000/api";
 
 export const postRequest = async (url, body) => {
-    console.log("body", body);
+     console.log("body", body);
     const response = await fetch(url, {
         method: "POST",
         credentials:"include",

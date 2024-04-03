@@ -1,4 +1,4 @@
-// ChatContext.js
+// ChatContext.jscreateContext
 import React, { createContext, useState, useEffect, useCallback } from "react";
 import { baseUrl, getRequest, postRequest } from "../utils/services";
 import axios from "axios";
@@ -22,7 +22,7 @@ export const ChatContextProvider = ({ children, user }) => {
   const [loadingUsers, setLoadingUsers] = useState(false);
   const [onlineUsers, setOnlineUsers] = useState([]);
   const [socket, setSocket] = useState(null); // Ajoutez socket ici
-
+  const [chats, setChats] = useState([]);
   useEffect(() => {
     const fetchUsers = async () => {
       setLoadingUsers(true);
@@ -163,27 +163,27 @@ export const ChatContextProvider = ({ children, user }) => {
     setCurrentChat(chat);
   }, []);
 
-  const createChat = useCallback(async (firstId, secondId) => {
+  const createChat = async (firstId, secondId) => {
     try {
-      const response = await postRequest(
-        `${baseUrl}/chats`,
-        JSON.stringify({
-          firstId,
-          secondId,
-        })
-      );
-  
-      if (response.error) {
-        console.log("Error creating chat:", response);
-        return;
+      const response = await axios.post("http://localhost:3000/api/chats", {
+        firstId,
+        secondId,
+      });
+
+      if (response.status === 200) {
+        const newChat = response.data;
+        setChats((prevChats) => [...prevChats, newChat]);
+        setUserChats((prev) => [...prev, response]);
+        return newChat;
+      } else {
+        throw new Error("Failed to create chat");
       }
-  
-      setUserChats((prev) => [...prev, response]);
+      
     } catch (error) {
       console.error("Error creating chat:", error);
+      throw error;
     }
-  }, []);
-  
+  };
 
   const getUserById = async (userId) => {
     try {
@@ -196,6 +196,8 @@ export const ChatContextProvider = ({ children, user }) => {
   };
 
   const contextValue = {
+    chats,
+    createChat,
     userChats,
     isUserChatsLoading,
     userChatsError,

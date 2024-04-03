@@ -44,10 +44,7 @@ const Chat = () => {
     fetchChats();
   }, [accessToken]);
 
-  const handleCreateStaticChat = () => {
-    // Call createChat with static IDs
-    createChat('65e6e8694bdf7e7c185982f1', '65f41940ed958f8ea3c1ccbc');
-  };
+  
 
   return (
     <Container className="text-center">
