@@ -30,10 +30,10 @@ const UserChat = ({ chat, user, getUserById }) => {
     : "Offline";
 
   return (
-    <div className="">
+    <div className="user-chat">
       <Stack
         direction="horizontal"
-        gap={3}
+        gap={3} 
         className="align-items-center p-2 justify-content-between"
       >
         <div className="user-info d-flex align-items-center">
@@ -49,10 +49,9 @@ const UserChat = ({ chat, user, getUserById }) => {
               />
               {userStatus}
             </div>
+            {/* Move the chat date inside the user details block */}
+            {/* <div className="chat-date">{formatDate(chat?.createdAt)}</div> */}
           </div>
-        </div>
-        <div className="chat-meta d-flex flex-column align-items-end">
-          <div className="chat-date">{formatDate(chat?.createdAt)}</div>
         </div>
       </Stack>
     </div>

@@ -1,6 +1,7 @@
 const chatModel = require("../models/ChatModel");
 const userModel = require("../models/userModel");
 
+
 const createChat = async (req, res) => {
     const { firstId, secondId } = req.body;
     try {

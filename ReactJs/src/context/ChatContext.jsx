@@ -23,6 +23,11 @@ export const ChatContextProvider = ({ children, user }) => {
   const [onlineUsers, setOnlineUsers] = useState([]);
   const [socket, setSocket] = useState(null); // Ajoutez socket ici
   const [chats, setChats] = useState([]);
+  // const [notifications, setNotifications] = useState([]);
+
+  //  console.log("notifications",notifications);
+   
+
   useEffect(() => {
     const fetchUsers = async () => {
       setLoadingUsers(true);
@@ -105,7 +110,7 @@ export const ChatContextProvider = ({ children, user }) => {
   
   
 
-  // receive message
+  // receive message and notification
   useEffect(() => {
     if (socket === null) {
       console.log("Socket is null, cannot listen for messages.");
@@ -113,6 +118,7 @@ export const ChatContextProvider = ({ children, user }) => {
     }
   
     console.log("Setting up listener for getMessage event...");
+    
   
     socket.on("getMessage", (res) => {
       console.log("Received message:", res);
@@ -124,11 +130,24 @@ export const ChatContextProvider = ({ children, user }) => {
   
       console.log("Updating messages state...");
       setMessages((prev) => [...prev, res]);
+      
     });
-  
+  //   console.log("Molka ghammam...:");
+  //   socket.on("getNotification", (res)=>{
+  //   const isChatOpen = currentChat?.members.some(id => id === res.senderId);
+   
+  // //   if(isChatOpen){
+  // //     setNotifications((prev) => [{...res, isRead:true }, ...prev]);
+      
+  // //   }else{
+  // //   setNotifications((prev) => [res, ...prev]);
+  // // }
+  // })
     return () => {
       console.log("Cleaning up getMessage listener...");
       socket.off("getMessage");
+      // socket.off("getNotification");
+
     };
   }, [socket, currentChat]);
   
@@ -173,7 +192,7 @@ export const ChatContextProvider = ({ children, user }) => {
       if (response.status === 200) {
         const newChat = response.data;
         setChats((prevChats) => [...prevChats, newChat]);
-        setUserChats((prev) => [...prev, response]);
+        setUserChats((prev) => [...prev, newChat]);
         return newChat;
       } else {
         throw new Error("Failed to create chat");
@@ -194,6 +213,21 @@ export const ChatContextProvider = ({ children, user }) => {
       return null;
     }
   };
+  const predictText = useCallback(async (text) => {
+    try {
+      const response = await axios.post("http://localhost:3004/predict", { text });
+
+      if (response.status === 200) {
+        const concepts = response.data.predictedConcepts;
+        return concepts;
+      } else {
+        throw new Error("Failed to predict concepts");
+      }
+    } catch (error) {
+      console.error("Error predicting concepts:", error);
+      throw error;
+    }
+  }, []);
 
   const contextValue = {
     chats,
@@ -214,6 +248,7 @@ export const ChatContextProvider = ({ children, user }) => {
     getUserById,
     onlineUsers,
     socket, 
+    predictText,
   };
 
   return (

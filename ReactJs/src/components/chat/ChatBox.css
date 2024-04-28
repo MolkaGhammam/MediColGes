@@ -70,7 +70,7 @@
 }
 
 .sent-message {
-  color: #084c96;
+  color: #3f3f8e;
   font-weight: bold;
 }
 
@@ -102,4 +102,15 @@
 
 .status-dot.online {
   background-color: green;
+}
+.meet-link {
+  color: white; /* Set the text color to white */
+  background-color: rgba(252, 245, 245, 0.5); /* Set the background color to semi-transparent black */
+  padding: 5px 10px; /* Add padding for better appearance */
+  border-radius: 5px; /* Add border radius for rounded corners */
+  text-decoration: none; /* Remove default underline */
+}
+
+.meet-link:hover {
+  background-color: rgba(75, 89, 215, 0.7); /* Darken the background color on hover */
 }
