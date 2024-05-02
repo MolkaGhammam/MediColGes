@@ -213,6 +213,7 @@ export const ChatContextProvider = ({ children, user }) => {
       return null;
     }
   };
+
   const predictText = useCallback(async (text) => {
     try {
       const response = await axios.post("http://localhost:3004/predict", { text });
@@ -228,6 +229,40 @@ export const ChatContextProvider = ({ children, user }) => {
       throw error;
     }
   }, []);
+
+  // const generateImage = useCallback(async (text) => {
+  //   try {
+  //     const response = await axios.post("http://localhost:3005/Generate", { text });
+
+  //     if (response.status === 200) {
+  //       const concepts = response.data.predictedConcepts;
+  //       return concepts;
+  //     } else {
+  //       throw new Error("Failed to Generate concepts");
+  //     }
+  //   } catch (error) {
+  //     console.error("Error Generating concepts:", error);
+  //     throw error;
+  //   }
+  // }, []);
+
+  const generateImage = useCallback(async (text) => {
+    try {
+        const response = await axios.post("http://localhost:3005/Generate", { text });
+        if (response.status === 200) {
+            const concepts = response.data.predictedConcepts;
+            const cloudinaryURL = response.data.cloudinaryURL; // Assuming this is how the URL is returned
+            return { concepts, cloudinaryURL }; // Return both concepts and cloudinaryURL
+        } else {
+            throw new Error("Failed to generate concepts");
+        }
+    } catch (error) {
+        console.error("Error generating concepts:", error);
+        throw error;
+    }
+}, []);
+
+
 
   const contextValue = {
     chats,
@@ -249,6 +284,7 @@ export const ChatContextProvider = ({ children, user }) => {
     onlineUsers,
     socket, 
     predictText,
+    generateImage,
   };
 
   return (
